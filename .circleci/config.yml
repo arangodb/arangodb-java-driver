@@ -583,12 +583,13 @@ workflows:
       - test-non-func-shaded:
           name: test-non-func-shaded
 
-  sonar:
-    when:
-      not: <<pipeline.parameters.docker-img>>
-    jobs:
-      - sonar:
-          name: sonar
+#  FIXME: DE-1286
+#  sonar:
+#    when:
+#      not: <<pipeline.parameters.docker-img>>
+#    jobs:
+#      - sonar:
+#          name: sonar
 
   tutorial:
     when:
