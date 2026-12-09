@@ -1,6 +1,6 @@
 # ArangoDB Java Driver
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/com.arangodb/arangodb-java-driver/badge.svg)](https://maven-badges.herokuapp.com/maven-central/com.arangodb/arangodb-java-driver)
+[![Maven Central](https://img.shields.io/maven-central/v/com.arangodb/arangodb-java-driver)](https://central.sonatype.com/artifact/com.arangodb/arangodb-java-driver)
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/arangodb/arangodb-java-driver/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/gh/arangodb/arangodb-java-driver/tree/main)
 
 The official [ArangoDB](https://www.arangodb.com/) Java Driver.
