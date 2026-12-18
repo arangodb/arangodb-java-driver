@@ -318,7 +318,7 @@ class AQLActorsAndMoviesExampleTest {
     @Test
     void allActorsActsInMovie1or2() {
         final ArangoCursor<String> cursor = db.query(
-                "WITH actors, movies FOR x IN ANY 'movies/TheMatrix' actsIn OPTIONS {bfs: true, uniqueVertices: " +
+                "WITH actors, movies FOR x IN ANY 'movies/TheMatrix' actsIn OPTIONS {order: 'bfs', uniqueVertices: " +
                         "'global'} RETURN x._id", String.class);
         assertThat(cursor.asListRemaining())
                 .contains("actors/Keanu", "actors/Hugo", "actors/Emil", "actors/Carrie", "actors/Laurence");
@@ -332,9 +332,9 @@ class AQLActorsAndMoviesExampleTest {
     @Test
     void allActorsActsInMovie1or2UnionDistinct() {
         final ArangoCursor<String> cursor = db.query(
-                "WITH actors, movies FOR x IN UNION_DISTINCT ((FOR y IN ANY 'movies/TheMatrix' actsIn OPTIONS {bfs: " +
-                        "true, uniqueVertices: 'global'} RETURN y._id), (FOR y IN ANY 'movies/TheDevilsAdvocate' " +
-                        "actsIn OPTIONS {bfs: true, uniqueVertices: 'global'} RETURN y._id)) RETURN x", String.class);
+                "WITH actors, movies FOR x IN UNION_DISTINCT ((FOR y IN ANY 'movies/TheMatrix' actsIn OPTIONS {order: 'bfs', " +
+                        "uniqueVertices: 'global'} RETURN y._id), (FOR y IN ANY 'movies/TheDevilsAdvocate' " +
+                        "actsIn OPTIONS {order: 'bfs', uniqueVertices: 'global'} RETURN y._id)) RETURN x", String.class);
         assertThat(cursor.asListRemaining()).contains("actors/Emil", "actors/Hugo", "actors/Carrie", "actors/Laurence",
                 "actors/Keanu", "actors/Al", "actors/Charlize");
     }
@@ -347,9 +347,9 @@ class AQLActorsAndMoviesExampleTest {
     @Test
     void allActorsActsInMovie1and2() {
         final ArangoCursor<String> cursor = db.query(
-                "WITH actors, movies FOR x IN INTERSECTION ((FOR y IN ANY 'movies/TheMatrix' actsIn OPTIONS {bfs: " +
-                        "true, uniqueVertices: 'global'} RETURN y._id), (FOR y IN ANY 'movies/TheDevilsAdvocate' " +
-                        "actsIn OPTIONS {bfs: true, uniqueVertices: 'global'} RETURN y._id)) RETURN x", String.class);
+                "WITH actors, movies FOR x IN INTERSECTION ((FOR y IN ANY 'movies/TheMatrix' actsIn OPTIONS {order: 'bfs', " +
+                        "uniqueVertices: 'global'} RETURN y._id), (FOR y IN ANY 'movies/TheDevilsAdvocate' " +
+                        "actsIn OPTIONS {order: 'bfs', uniqueVertices: 'global'} RETURN y._id)) RETURN x", String.class);
         assertThat(cursor.asListRemaining()).contains("actors/Keanu");
     }
 
@@ -361,9 +361,9 @@ class AQLActorsAndMoviesExampleTest {
     @Test
     void allMoviesBetweenActor1andActor2() {
         final ArangoCursor<String> cursor = db.query(
-                "WITH actors, movies FOR x IN INTERSECTION ((FOR y IN ANY 'actors/Hugo' actsIn OPTIONS {bfs: true, " +
-                        "uniqueVertices: 'global'} RETURN y._id), (FOR y IN ANY 'actors/Keanu' actsIn OPTIONS {bfs: " +
-                        "true, uniqueVertices: 'global'} RETURN y._id)) RETURN x", String.class);
+                "WITH actors, movies FOR x IN INTERSECTION ((FOR y IN ANY 'actors/Hugo' actsIn OPTIONS {order: 'bfs', " +
+                        "uniqueVertices: 'global'} RETURN y._id), (FOR y IN ANY 'actors/Keanu' actsIn OPTIONS {order: 'bfs', " +
+                        "uniqueVertices: 'global'} RETURN y._id)) RETURN x", String.class);
         assertThat(cursor.asListRemaining())
                 .contains("movies/TheMatrixRevolutions", "movies/TheMatrixReloaded", "movies/TheMatrix");
     }
