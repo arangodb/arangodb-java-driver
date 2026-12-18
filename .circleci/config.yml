@@ -49,7 +49,7 @@ commands:
     parameters:
       docker-img:
         type: 'string'
-        default: 'docker.io/arangodb/enterprise:latest'
+        default: 'docker.io/arangodb/core:latest'
       topology:
         type: 'string'
         default: 'single'
@@ -131,7 +131,7 @@ jobs:
     parameters:
       docker-img:
         type: 'string'
-        default: 'docker.io/arangodb/enterprise:latest'
+        default: 'docker.io/arangodb/core:latest'
       topology:
         type: 'string'
         default: 'single'
@@ -199,7 +199,7 @@ jobs:
     parameters:
       docker-img:
         type: 'string'
-        default: 'docker.io/arangodb/enterprise:latest'
+        default: 'docker.io/arangodb/core:latest'
       topology:
         type: 'string'
         default: 'single'
@@ -443,9 +443,8 @@ workflows:
           matrix:
             parameters:
               docker-img:
-                - 'docker.io/arangodb/enterprise:3.12.9'
                 - 'docker.io/arangodb/enterprise:3.12'
-                - 'docker.io/arangodb/core-preview:4-nightly'
+                - 'docker.io/arangodb/core:latest'
               topology:
                 - 'single'
                 - 'cluster'
