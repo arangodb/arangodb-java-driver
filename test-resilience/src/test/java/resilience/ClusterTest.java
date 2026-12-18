@@ -5,6 +5,8 @@ import com.arangodb.ArangoDB;
 import com.arangodb.ArangoDBAsync;
 import com.arangodb.Protocol;
 import com.arangodb.Request;
+import com.arangodb.internal.ArangoRequestParam;
+import com.arangodb.util.RawJson;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import eu.rekawek.toxiproxy.Proxy;
 import eu.rekawek.toxiproxy.ToxiproxyClient;
@@ -14,11 +16,15 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Stream;
 
 @Tag("cluster")
 public abstract class ClusterTest extends TestUtils {
+
+    private static final String SERVER_ID_CURSOR_QUERY = "{\"query\":\"FOR i IN 1..2 RETURN i\",\"batchSize\":1,\"ttl\":1}";
+    private static final Map<Long, String> serverIdsByCursorShortId = new ConcurrentHashMap<>();
 
     private static final List<Endpoint> endpoints = Arrays.asList(
             new Endpoint("cluster1", HOST, 18529, UPSTREAM_GW + ":8529"),
@@ -116,27 +122,12 @@ public abstract class ClusterTest extends TestUtils {
     }
 
     protected static String serverIdPOST(ArangoDB adb) {
-        return adb.execute(Request.builder()
-                        .method(Request.Method.POST)
-                        .path("/_admin/status")
-                        .build(), ObjectNode.class)
-                .getBody()
-                .get("serverInfo")
-                .get("serverId")
-                .textValue();
+        return serverIdForCursor(adb.execute(serverIdCursorRequest(), ObjectNode.class).getBody());
     }
 
     protected static String serverIdPOST(ArangoDBAsync adb) {
         try {
-            return adb.execute(Request.builder()
-                            .method(Request.Method.POST)
-                            .path("/_admin/status")
-                            .build(), ObjectNode.class)
-                    .get()
-                    .getBody()
-                    .get("serverInfo")
-                    .get("serverId")
-                    .textValue();
+            return serverIdForCursor(adb.execute(serverIdCursorRequest(), ObjectNode.class).get().getBody());
         } catch (ExecutionException e) {
             Throwable cause = e.getCause();
             if (cause instanceof RuntimeException) {
@@ -149,6 +140,24 @@ public abstract class ClusterTest extends TestUtils {
         }
     }
 
+    private static Request<RawJson> serverIdCursorRequest() {
+        return Request.<RawJson>builder()
+                .db(ArangoRequestParam.SYSTEM)
+                .method(Request.Method.POST)
+                .path("/_api/cursor")
+                .body(RawJson.of(SERVER_ID_CURSOR_QUERY))
+                .build();
+    }
+
+    private static String serverIdForCursor(ObjectNode cursor) {
+        long shortId = cursor.get("id").asLong() >> 40;
+        String serverId = serverIdsByCursorShortId.get(shortId);
+        if (serverId == null) {
+            throw new IllegalStateException("No server ID registered for cursor server ID " + shortId);
+        }
+        return serverId;
+    }
+
     private static void initServerId(Endpoint endpoint) {
         ArangoDB adb = new ArangoDB.Builder()
                 .host(endpoint.getHost(), endpoint.getPort())
@@ -156,6 +165,9 @@ public abstract class ClusterTest extends TestUtils {
                 .build();
         String serverId = serverIdGET(adb);
         endpoint.setServerId(serverId);
+        ObjectNode cursor = adb.execute(serverIdCursorRequest(), ObjectNode.class).getBody();
+        long shortId = cursor.get("id").asLong() >> 40;
+        serverIdsByCursorShortId.put(shortId, serverId);
         adb.shutdown();
     }
 
