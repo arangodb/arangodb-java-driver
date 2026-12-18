@@ -124,6 +124,9 @@ executors:
   j25:
     docker:
       - image: 'cimg/openjdk:25.0'
+  j27:
+    docker:
+      - image: 'cimg/openjdk:27.0'
 
 jobs:
 
@@ -500,6 +503,7 @@ workflows:
                 - 'j17'
                 - 'j21'
                 - 'j25'
+                - 'j27'
           filters:
             tags:
               only: /^v.*/
